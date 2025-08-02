@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">facebookfirebaselogin</string>
+
+
+
+    <string name="facebook_app_id">1480417722875843</string>
+    <string name="fb_login_protocol_scheme">fb1234</string>
+    <string name="facebook_client_token">d5a16c91809c1889fdc6b74cff838ba0</string>
+
+
 </resources>

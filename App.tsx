@@ -7,6 +7,8 @@
 
 import { NewAppScreen } from '@react-native/new-app-screen';
 import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import FB from './FB';
+import HookLogin from './HookLogin';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -14,7 +16,7 @@ function App() {
   return (
     <View style={styles.container}>
       <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <NewAppScreen templateFileName="App.tsx" />
+      <HookLogin />
     </View>
   );
 }
@@ -22,6 +24,9 @@ function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#ffffffff',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 
