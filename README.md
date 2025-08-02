@@ -1,97 +1,145 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
 
-# Getting Started
+# React Native Facebook Login with Custom Hook
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+This project demonstrates how to integrate Facebook Login in a React Native application using a custom hook `useFacebookLogin`.
 
-## Step 1: Start Metro
+## Installation
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+1.  Install the required dependencies:
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+    ```bash
+    npm install react-native-fbsdk-next
+    ```
 
-```sh
-# Using npm
-npm start
+## Android Setup
 
-# OR using Yarn
-yarn start
+1.  **Configure Facebook App:**
+    *   Go to the [Facebook for Developers](https://developers.facebook.com/) portal and create a new app if you haven't already.
+    *   In your Facebook App's settings, go to "Settings" > "Basic" and add the "Android" platform.
+    *   You will need to provide the following:
+        *   **Package Name:** `com.facebookfirebaselogin`
+        *   **Class Name:** `com.facebookfirebaselogin.MainActivity`
+        *   **Key Hashes:** You'll need to generate a development key hash and a release key hash. You can generate a development key hash using the following command:
+
+            ```bash
+            keytool -exportcert -alias androiddebugkey -keystore android/app/debug.keystore | openssl sha1 -binary | openssl base64
+            ```
+
+            The default password for the debug keystore is `android`.
+
+2.  **Update `strings.xml`:**
+
+    Open `android/app/src/main/res/values/strings.xml` and add your Facebook App ID and client token:
+
+    ```xml
+    <resources>
+        <string name="app_name">facebookfirebaselogin</string>
+
+        <string name="facebook_app_id">YOUR_APP_ID</string>
+        <string name="fb_login_protocol_scheme">fbYOUR_APP_ID</string>
+        <string name="facebook_client_token">YOUR_CLIENT_TOKEN</string>
+    </resources>
+    ```
+
+3.  **Update `AndroidManifest.xml`:**
+
+    Open `android/app/src/main/AndroidManifest.xml` and add the following `meta-data` elements and `activity` within the `<application>` tag:
+
+    ```xml
+    <application ...>
+        ...
+        <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@string/facebook_app_id"/>
+        <meta-data android:name="com.facebook.sdk.ClientToken" android:value="@string/facebook_client_token"/>
+        ...
+        <activity android:name="com.facebook.FacebookActivity"
+            android:configChanges=
+                    "keyboard|keyboardHidden|screenLayout|screenSize|orientation"
+            android:label="@string/app_name" />
+        <activity
+            android:name="com.facebook.CustomTabActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="@string/fb_login_protocol_scheme" />
+            </intent-filter>
+        </activity>
+    </application>
+    ```
+
+4.  **Update `build.gradle`:**
+
+    Open `android/app/build.gradle` and add the following dependency:
+
+    ```groovy
+    dependencies {
+        ...
+        implementation 'com.facebook.android:facebook-login:latest.release'
+    }
+    ```
+
+## Usage
+
+Import the `useFacebookLogin` hook into your component:
+
+```javascript
+import { useFacebookLogin } from './hooks/useFacebookLogin';
 ```
 
-## Step 2: Build and run your app
+Then, use the hook in your component:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+```javascript
+const { user, login, logout, isLoggedIn, accessToken } = useFacebookLogin();
 ```
 
-### iOS
+## API
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+The `useFacebookLogin` hook returns an object with the following properties:
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+*   `user`: The Facebook user profile object. `null` if the user is not logged in.
+*   `login`: A function to initiate the Facebook login process.
+*   `logout`: A function to log the user out.
+*   `isLoggedIn`: A boolean value indicating whether the user is logged in or not.
+*   `accessToken`: The user's access token. `null` if the user is not logged in.
 
-```sh
-bundle install
+## Example
+
+Here is a complete example of how to use the `useFacebookLogin` hook in a component:
+
+```javascript
+import { View, Text, Button, Image } from 'react-native';
+import React from 'react';
+import { useFacebookLogin } from './hooks/useFacebookLogin';
+
+const HookLogin = () => {
+  const { user, login, logout, isLoggedIn, accessToken } = useFacebookLogin();
+
+  return (
+    <View>
+      <Text>Facebook Login</Text>
+
+      <Button
+        title={isLoggedIn ? 'Logout' : 'Login with Facebook'}
+        onPress={isLoggedIn ? logout : login}
+      />
+
+      {isLoggedIn && (
+        <View style={{ alignItems: 'center', marginTop: 20 }}>
+          <Text>{user?.firstName}</Text>
+          {user?.imageURL && (
+            <Image
+              source={{ uri: user.imageURL }}
+              style={{ width: 200, height: 200 }}
+              resizeMode="contain"
+            />
+          )}
+          <Text>Access Token: {accessToken}</Text>
+        </View>
+      )}
+    </View>
+  );
+};
+
+export default HookLogin;
 ```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
-```
-
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
-
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
